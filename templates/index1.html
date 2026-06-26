@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Price Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Animated Background */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Title Animation */
+        h1 {
+            color: white;
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            animation: titleGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 20px rgba(255, 255, 255, 0.3);
+            }
+            50% {
+                text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), 0 0 40px rgba(255, 255, 255, 0.6);
+            }
+        }
+
+        h2 {
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            letter-spacing: 1px;
+        }
+
+        /* Form Styling */
+        form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            animation: formSlide 0.8s ease-out 0.2s both;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes formSlide {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Input Fields */
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #23a6d5;
+            box-shadow: 0 0 20px rgba(35, 166, 213, 0.4), inset 0 2px 8px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #ffffff 0%, #e8f0f7 100%);
+        }
+
+        input[type="number"]::placeholder {
+            color: #999;
+        }
+
+        /* Submit Button */
+        input[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        input[type="submit"]::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        input[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        input[type="submit"]:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        input[type="submit"]:active {
+            transform: translateY(-1px);
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Result Message */
+        .result-message {
+            display: none;
+            margin-top: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border-radius: 15px;
+            color: #333;
+            text-align: center;
+            font-weight: 600;
+            animation: resultBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 20px 50px rgba(132, 250, 176, 0.4);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-message::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 255, 255, 0.1) 50%,
+                transparent 70%
+            );
+            animation: shine 3s infinite;
+        }
+
+        .result-message > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes resultBounce {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) translateY(-40px);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .price-display {
+            font-size: 2.5em;
+            margin: 15px 0;
+            color: #1e7e74;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: countUp 1.5s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-details {
+            font-size: 0.95em;
+            margin: 12px 0;
+            animation: slideInDetail 0.6s ease-out;
+        }
+
+        @keyframes slideInDetail {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .accuracy-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            margin: 15px 0 10px 0;
+            overflow: hidden;
+        }
+
+        .accuracy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            animation: fillBar 1.5s ease-out forwards;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+        }
+
+        @keyframes fillBar {
+            from {
+                width: 0%;
+            }
+            to {
+                width: var(--accuracy-width, 80%);
+            }
+        }
+
+        .accuracy-text {
+            font-size: 0.85em;
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        form {
+            animation: formSlide 0.8s ease-out 0.2s both, float 3s ease-in-out infinite 1s;
+        }
+
+        /* Particle Effects */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            animation: particleFloat 10s ease-in infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            form {
+                padding: 25px;
+            }
+            input[type="number"],
+            input[type="submit"] {
+                padding: 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Car Price Predictor</h1>
+        <h2>Predict Your Car's Value</h2>
+        <form id="predictionForm">
+            <input type="number" name="year" placeholder="Enter Year (e.g., 2020)" required>
+            <input type="number" name="km" placeholder="Enter Kms Driven (e.g., 50000)" required>
+            <div class="loader" id="loader"></div>
+            <input type="submit" value="Predict Price" id="submitBtn">
+            <div class="result-message" id="resultMessage"></div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const loader = document.getElementById('loader');
+        const resultMessage = document.getElementById('resultMessage');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const year = form.querySelector('input[name="year"]').value;
+            const km = form.querySelector('input[name="km"]').value;
+            
+            if (!year || !km) {
+                resultMessage.textContent = 'Please fill in all fields';
+                resultMessage.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%)';
+                resultMessage.style.display = 'block';
+                return;
+            }
+            
+            loader.style.display = 'block';
+            resultMessage.style.display = 'none';
+            submitBtn.disabled = true;
+            
+            const formData = new FormData(form);
+            
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loader.style.display = 'none';
+                submitBtn.disabled = false;
+                
+                if (data.success) {
+                    const accuracyPercent = Math.min(Math.max(data.accuracy, 0), 100);
+                    
+                    resultMessage.innerHTML = `
+                        <div class="result-details" style="font-size: 0.9em; margin-bottom: 20px;">✨ Prediction Complete ✨</div>
+                        <div class="price-display">₹ ${data.price.toLocaleString('en-IN')}</div>
+                        <div class="result-details" style="margin: 15px 0; font-size: 0.95em;">
+                            <strong>Year:</strong> ${data.year} | <strong>Distance:</strong> ${data.km.toLocaleString()} km
+                        </div>
+                        <div style="margin: 20px 0;">
+                            <div class="accuracy-bar">
+                                <div class="accuracy-fill" style="--accuracy-width: ${accuracyPercent}%"></div>
+                            </div>
+                            <div class="accuracy-text">Model Accuracy: ${accuracyPercent}%</div>
+                        </div>
+                        <div class="result-details" style="margin-top: 15px; font-size: 0.85em; opacity: 0.85;">
+                            🎯 Based on current market data
+                        </div>
+                    `;
+                    resultMessage.style.background = 'linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)';
+                    resultMessage.style.color = '#333';
+                    
+                    // Trigger confetti animation
+                    createConfetti();
+                    
+                    // Add number counting animation
+                    animatePrice(data.price);
+                } else {
+                    resultMessage.textContent = '❌ ' + data.error;
+                    resultMessage.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%)';
+                    resultMessage.style.color = 'white';
+                }
+                
+                resultMessage.style.display = 'block';
+            })
+            .catch(error => {
+                loader.style.display = 'none';
+                submitBtn.disabled = false;
+                resultMessage.textContent = '❌ Error: ' + error.message;
+                resultMessage.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%)';
+                resultMessage.style.color = 'white';
+                resultMessage.style.display = 'block';
+            });
+        });
+
+        // Confetti animation
+        function createConfetti() {
+            const confettiPieces = 50;
+            
+            for (let i = 0; i < confettiPieces; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.width = Math.random() * 10 + 5 + 'px';
+                confetti.style.height = confetti.style.width;
+                confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.borderRadius = '50%';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.zIndex = '9999';
+                
+                const duration = Math.random() * 2 + 2;
+                const xMove = (Math.random() - 0.5) * 300;
+                
+                const keyframes = `
+                    @keyframes confetti${i} {
+                        0% {
+                            transform: translateY(0) translateX(0) rotate(0deg) scale(1);
+                            opacity: 1;
+                        }
+                        100% {
+                            transform: translateY(100vh) translateX(${xMove}px) rotate(720deg) scale(0);
+                            opacity: 0;
+                        }
+                    }
+                `;
+                
+                const style = document.createElement('style');
+                style.textContent = keyframes;
+                document.head.appendChild(style);
+                
+                confetti.style.animation = `confetti${i} ${duration}s ease-out forwards`;
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+
+        // Animate price counter
+        function animatePrice(finalPrice) {
+            const priceElement = resultMessage.querySelector('.price-display');
+            if (!priceElement) return;
+            
+            const startPrice = 0;
+            const duration = 1.5;
+            const startTime = Date.now();
+            
+            function update() {
+                const elapsed = (Date.now() - startTime) / 1000;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                const easeOutQuad = 1 - (1 - progress) * (1 - progress);
+                const currentPrice = Math.floor(startPrice + (finalPrice - startPrice) * easeOutQuad);
+                
+                priceElement.textContent = '₹ ' + currentPrice.toLocaleString('en-IN');
+                
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                } else {
+                    priceElement.textContent = '₹ ' + finalPrice.toLocaleString('en-IN');
+                }
+            }
+            
+            update();
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const particleCount = 5;
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.top = Math.random() * 100 + 'vh';
+                particle.style.width = (Math.random() * 5 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = `hsla(${Math.random() * 360}, 100%, 70%, 0.5)`;
+                particle.style.borderRadius = '50%';
+                document.body.appendChild(particle);
+
+                setTimeout(() => particle.remove(), 10000);
+            }
+        }
+
+        // Create particles every 2 seconds
+        setInterval(createParticles, 2000);
+    </script>
+</body>
+</html>
